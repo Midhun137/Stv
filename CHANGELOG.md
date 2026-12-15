@@ -1,3 +1,33 @@
+# STV Pile Foundation — Production Finalization & Security Changelog (`v12`, `2026-12-15`)
+
+## Backup
+- Backed up pre-finalization site to `stv_pile/stv_redesign_final_backup`.
+
+## Part 1: Error Pages & Asset Fallback
+- **`404.html`**: Redesigned using the shared Apple Light navbar/footer, CSS/SVG pile-driving illustration, root-absolute paths (`/assets/...`, `/`, `/about.html`, `/service.html`, `/project.html`, `/contact.html`) for arbitrary missing URL depths (`/a/b/c`), action buttons, tel & WhatsApp links, and `<meta name="robots" content="noindex, follow">`.
+- **`offline.html`**: Created friendly Apple Light offline fallback page (`noindex, follow`) with retry button wired in `script.js` and direct phone link (`+91 98844 43705`).
+- **Global JS Asset Fallback (`assets/js/script.js` -> `script.min.js?v=12`)**: Added capturing `error` handler for broken `<img>` loads to display a zero-CLS inline SVG placeholder (`.img-fallback`).
+
+## Part 2: First-Visit Session Preloader & Page Progress Bar
+- Added critical inline CSS & ~18-line boot script in `<head>` across all 7 HTML files (`html.js.show-preloader`) + `<div id="stv-preloader" aria-hidden="true">` showing STV logo + thin amber progress bar.
+- Runs only once per session (`sessionStorage` with `try/catch`), skipped on internal navigation, `prefers-reduced-motion`, and JS-disabled (`html.no-js`). Hides at `<= 700ms` after ready with a `2.5s` hard timeout and removes itself from DOM cleanly. Added lightweight `#stv-top-progress` bar on internal navigation clicks.
+
+## Part 3: Security Hardening & Self-Hosting (`firebase.json`, `contact.html`, `.well-known/security.txt`)
+- Self-hosted `three@0.160.0` (`assets/vendor/three.module.min.js`) and variable `Inter` Latin `.woff2` (`assets/fonts/inter-var-latin.woff2`); removed external Google Fonts and jsDelivr runtime dependencies.
+- Removed all inline `style="..."` attributes across all HTML files and enforced strict SHA-256 CSP in `firebase.json` (zero `'unsafe-inline'`, zero `'unsafe-eval'`), HSTS preload (`63072000`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, and `CORP: same-origin` on `/assets/**`.
+- Added `rel="noopener noreferrer"` on all `target="_blank"` links and hardened `#contactForm` (`maxlength` caps `80/24/120/1000`, validation with accessible error alert, `textContent` only).
+- Updated `firebase.json` `ignore` rules to exclude dev/backup/markdown/report files while preserving `/.well-known/security.txt` (`Expires: 2027-12-15T00:00:00.000Z`).
+
+## Part 4 & 5: PWA, Icons, `sitemap.xml` & Copyright Update
+- Generated `favicon.ico`, `assets/images/icons/icon.svg`, `icon-192-maskable.png`, `icon-512-maskable.png`; added light/dark `<meta name="theme-color">`; updated `site.webmanifest` (`start_url: "/"`, `scope: "/"`, maskable icons, shortcuts).
+- Added `/sw.js` (`stv-pile-v12`, `Cache-Control: no-cache, no-store, must-revalidate`, network-first HTML with `/offline.html` fallback, stale-while-revalidate `/assets/**`, HTTPS/localhost `window.load` registration).
+- Updated `sitemap.xml` `<lastmod>` to `2026-12-15` and updated footer copyright year to `© 2026` on all 7 HTML pages.
+
+## Deliverables Added
+- `DEPLOY_CHECKLIST.md`, `SECURITY_REPORT.md`, `AUDIT_REPORT.md`, `/qa-screenshots/final/` (`preloader-*`, `404-*`, `offline-*`).
+
+---
+
 # STV Pile Foundation — v6 Unified Responsive Layout Changelog
 
 ## Shared Layout System (`assets/css/style.css` & `assets/css/style.min.css?v=6`)

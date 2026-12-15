@@ -1,56 +1,101 @@
 {
   "hosting": {
     "public": ".",
+    "cleanUrls": false,
+    "trailingSlash": false,
     "ignore": [
       "firebase.json",
-      "**/.*",
+      ".firebaserc",
+      ".gitignore",
+      ".git/**",
+      ".idea/**",
+      ".agents/**",
+      ".firebase/**",
+      ".env*",
+      "**/.DS_Store",
       "**/node_modules/**",
       "assets_backup/**",
-      "scripts/**",
       "qa-screenshots/**",
-      "*.md"
+      "scripts/**",
+      "*.md",
+      "*.map",
+      "package*.json"
     ],
     "headers": [
       {
-        "source": "/assets/**",
+        "regex": ".*",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'sha256-BYYWaWYXDQtUo5jB+wu5396DnfIto34pxg1rDg8OjrE='; style-src 'self' 'sha256-JdmZHRwPpQayGPHuvF5euvBeloz5EIbEX5pZBK9Dz7w='; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com; frame-ancestors 'none'; upgrade-insecure-requests"
+          },
+          {
+            "key": "Strict-Transport-Security",
+            "value": "max-age=63072000; includeSubDomains; preload"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+          },
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin"
+          }
+        ]
+      },
+      {
+        "regex": "(?:^|[/\\\\])assets[/\\\\].*",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "public, max-age=31536000, immutable"
+          },
+          {
+            "key": "Cross-Origin-Resource-Policy",
+            "value": "same-origin"
           }
         ]
       },
       {
-        "source": "**/*.html",
+        "regex": "(?:\\.html$|^[/\\\\]?$)",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "public, max-age=3600, must-revalidate"
-          },
-          {
-            "key": "X-Content-Type-Options",
-            "value": "nosniff"
-          },
-          {
-            "key": "Referrer-Policy",
-            "value": "strict-origin-when-cross-origin"
           }
         ]
       },
       {
-        "source": "/",
+        "regex": "^[/\\\\]sw\\.js$",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=3600, must-revalidate"
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "regex": "^[/\\\\]\\.well-known[/\\\\]security\\.txt$",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
           },
           {
-            "key": "X-Content-Type-Options",
-            "value": "nosniff"
-          },
-          {
-            "key": "Referrer-Policy",
-            "value": "strict-origin-when-cross-origin"
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
           }
         ]
       }

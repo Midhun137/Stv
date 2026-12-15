@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="STV Pile Foundation">
+  <rect width="64" height="64" rx="14" fill="#0b1329"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#d97706" stroke-width="2" stroke-opacity="0.45"/>
+  <path d="M16 44V18h4l12 15L44 18h4v26h-5V27l-11 13-11-13v17h-5z" fill="#ffffff" opacity="0.16"/>
+  <rect x="28" y="13" width="8" height="31" rx="2" fill="#d97706"/>
+  <path d="M26 44h12l-6 9-6-9z" fill="#f59e0b"/>
+  <rect x="14" y="47" width="36" height="3" rx="1.5" fill="#ffffff"/>
+</svg>

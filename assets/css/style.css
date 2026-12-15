@@ -2,6 +2,15 @@
    STV PILE FOUNDATION — Unified Apple Light Layout System (v6)
    ========================================================================== */
 
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/inter-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+
 @view-transition {
   navigation: auto;
 }
@@ -47,7 +56,7 @@
   --space-6: 3rem;
 
   /* Calm, Controlled Type Scale */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   --fs-h1: clamp(2rem, 3vw + 1rem, 3rem);
   --fs-h2: clamp(1.75rem, 2.2vw + 1rem, 2.5rem);
   --fs-h3: clamp(1.125rem, 0.5vw + 1rem, 1.375rem);
@@ -2354,5 +2363,182 @@ html.js .anim.revealed {
   html.js .anim {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Production Utilities, Form Status, Image Fallback & Status Pages (v12)
+   ========================================================================== */
+footer .nav-brand { margin-bottom: 14px; }
+.footer-contact-item a { color: rgba(255, 255, 255, 0.72); transition: color 200ms; }
+.footer-contact-item a:hover { color: #ffffff; }
+
+.section-center-cta { text-align: center; margin-top: 36px; }
+.feature-card-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
+.feature-card-desc { font-size: 14px; color: var(--text-muted); }
+.feature-icon-inline { margin-bottom: 14px; display: inline-block; }
+.glass-card--center { text-align: center; }
+[data-lightbox] { cursor: zoom-in; }
+
+.section-sub--wide { max-width: 100%; }
+.about-body-copy { margin-top: 16px; color: var(--text-muted); font-size: 15px; line-height: 1.75; }
+.mt-md { margin-top: 24px; }
+.mt-lg { margin-top: 28px; }
+.mb-sm { margin-bottom: 16px; }
+.info-icon--wa { background: #dcfce7; }
+.info-icon--wa svg { stroke: #16a34a; }
+.wa-inline-link { color: var(--accent); font-weight: 700; }
+.btn-block { width: 100%; margin-top: 10px; }
+.contact-panel-actions { margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+.form-status {
+  display: none;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.form-status.is-success {
+  display: block;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.3);
+}
+.form-status.is-error {
+  display: block;
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  border: 1px solid rgba(220, 38, 38, 0.28);
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.img-fallback {
+  object-fit: contain !important;
+  background: var(--bg-soft) !important;
+  border: 1px solid var(--border-hairline);
+}
+
+/* Status Pages (404.html & offline.html) */
+.status-section {
+  padding-top: calc(var(--nav-h) + clamp(36px, 6vw, 72px));
+  padding-bottom: clamp(56px, 8vw, 96px);
+  background: radial-gradient(circle at 50% 0%, #fff7ed 0%, #ffffff 62%);
+}
+
+.status-card {
+  max-width: 760px;
+  margin-inline: auto;
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  border-radius: 28px;
+  padding: clamp(28px, 5vw, 56px) clamp(20px, 5vw, 48px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+.status-visual {
+  position: relative;
+  width: 140px;
+  height: 112px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-pile-svg {
+  width: 120px;
+  height: 112px;
+  overflow: visible;
+}
+
+.pile-driver-hammer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pileDrive 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes pileDrive {
+  0%, 100% { transform: translateY(-6px); }
+  45% { transform: translateY(5px); }
+  60% { transform: translateY(2px); }
+}
+
+.status-code {
+  font-size: clamp(3rem, 7vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgba(11, 19, 41, 0.12);
+  margin-bottom: 8px;
+  user-select: none;
+}
+
+.status-title {
+  font-size: clamp(1.75rem, 3vw + 0.8rem, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+
+.status-desc {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 48ch;
+  margin: 0 auto 28px;
+  text-wrap: pretty;
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.status-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.status-support {
+  margin-top: 18px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+}
+
+.status-support a {
+  color: var(--amber-text);
+  font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .status-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pile-driver-hammer {
+    animation: none !important;
   }
 }

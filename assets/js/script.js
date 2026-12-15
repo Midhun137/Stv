@@ -1,6 +1,32 @@
 (() => {
   'use strict';
 
+  const currentScriptSrc = document.currentScript ? document.currentScript.src : '';
+
+  // 0. Graceful global asset error fallback (no broken image icons, zero CLS)
+  const fallbackSvg = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" fill="none">' +
+    '<rect width="120" height="80" fill="#f5f5f7"/>' +
+    '<rect x="44" y="20" width="32" height="40" rx="4" stroke="#9ca3af" stroke-width="2"/>' +
+    '<path d="M50 50l8-10 6 7 5-6 5 9" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>'
+  );
+
+  window.addEventListener('error', (event) => {
+    const target = event.target;
+    if (!target || target === window) return;
+    if (target.tagName === 'IMG' && !target.dataset.fallbackApplied) {
+      target.dataset.fallbackApplied = '1';
+      target.removeAttribute('srcset');
+      const pic = target.parentElement;
+      if (pic && pic.tagName === 'PICTURE') {
+        pic.querySelectorAll('source').forEach((s) => s.remove());
+      }
+      target.classList.add('img-fallback');
+      target.src = fallbackSvg;
+    }
+  }, true);
+
   // Support local file:// double-click preview & GitHub Pages subpath while keeping "./" clean
   if (window.location.protocol === 'file:') {
     document.querySelectorAll('a[href="/"], a[href="./"]').forEach((a) => {
@@ -79,7 +105,7 @@
       const waLink = document.createElement('a');
       waLink.href = 'https://wa.me/919884443705';
       waLink.target = '_blank';
-      waLink.rel = 'noopener';
+      waLink.rel = 'noopener noreferrer';
       waLink.className = 'nav-drawer-secondary';
       waLink.textContent = 'WhatsApp Us';
 
@@ -356,28 +382,73 @@
     });
   }
 
-  // 11. Contact Form -> WhatsApp
+  // 11. Contact Form -> WhatsApp (validated, sanitized, capped lengths, no innerHTML)
   const contactForm = document.getElementById('contactForm');
   if (contactForm) {
+    const statusDiv = document.getElementById('formStatus');
+    const nameEl = document.getElementById('name');
+    const phoneEl = document.getElementById('phone');
+    const emailEl = document.getElementById('email');
+    const serviceEl = document.getElementById('service');
+    const messageEl = document.getElementById('message');
+    const fields = [nameEl, phoneEl, emailEl, serviceEl, messageEl].filter(Boolean);
+
+    const setStatus = (msg, isError) => {
+      if (!statusDiv) return;
+      statusDiv.classList.remove('is-success', 'is-error');
+      statusDiv.classList.add(isError ? 'is-error' : 'is-success');
+      statusDiv.setAttribute('role', isError ? 'alert' : 'status');
+      statusDiv.textContent = msg;
+    };
+
+    fields.forEach((f) => {
+      f.addEventListener('input', () => {
+        f.removeAttribute('aria-invalid');
+      });
+    });
+
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = (document.getElementById('name')?.value || '').trim();
-      const phone = (document.getElementById('phone')?.value || '').trim();
-      const email = (document.getElementById('email')?.value || '').trim();
-      const serviceSelect = document.getElementById('service');
-      const serviceText = serviceSelect && serviceSelect.selectedIndex >= 0
-        ? serviceSelect.options[serviceSelect.selectedIndex].text
-        : '';
-      const message = (document.getElementById('message')?.value || '').trim();
+      fields.forEach((f) => f.removeAttribute('aria-invalid'));
 
-      const statusDiv = document.getElementById('formStatus');
-      if (statusDiv) {
-        statusDiv.style.display = 'block';
-        statusDiv.style.background = 'rgba(22, 163, 74, 0.12)';
-        statusDiv.style.color = '#15803d';
-        statusDiv.style.border = '1px solid rgba(22, 163, 74, 0.3)';
-        statusDiv.textContent = 'Thank you! Opening WhatsApp to send your quote request directly to our engineers...';
+      const name = (nameEl?.value || '').trim().slice(0, 80);
+      const phone = (phoneEl?.value || '').trim().slice(0, 24);
+      const email = (emailEl?.value || '').trim().slice(0, 120);
+      const serviceText = serviceEl && serviceEl.selectedIndex >= 0
+        ? (serviceEl.options[serviceEl.selectedIndex].text || '').trim().slice(0, 80)
+        : '';
+      const message = (messageEl?.value || '').trim().slice(0, 1000);
+
+      const digits = phone.replace(/\D/g, '');
+      const emailOk = !email || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+
+      let firstInvalid = null;
+      let errMsg = '';
+      if (name.length < 2) {
+        firstInvalid = nameEl;
+        errMsg = 'Please enter your full name (at least 2 characters).';
+      } else if (digits.length < 7 || digits.length > 15) {
+        firstInvalid = phoneEl;
+        errMsg = 'Please enter a valid phone number.';
+      } else if (!emailOk) {
+        firstInvalid = emailEl;
+        errMsg = 'Please enter a valid email address or leave it blank.';
+      } else if (!serviceEl || !serviceEl.value) {
+        firstInvalid = serviceEl;
+        errMsg = 'Please select the piling service you require.';
+      } else if (message.length < 5) {
+        firstInvalid = messageEl;
+        errMsg = 'Please provide a brief description of your project or site location.';
       }
+
+      if (firstInvalid) {
+        firstInvalid.setAttribute('aria-invalid', 'true');
+        firstInvalid.focus();
+        setStatus(errMsg, true);
+        return;
+      }
+
+      setStatus('Thank you! Opening WhatsApp to send your quote request directly to our engineers...', false);
 
       const text = [
         '*New Piling Quote Enquiry*',
@@ -397,12 +468,13 @@
     });
   }
 
-  // 12. Light Studio 3D Piling & Rebar Cage inside Hero Stage (Desktop Fine-Pointer Only)
+  // 12. Light Studio 3D Piling & Rebar Cage inside Hero Stage (Self-Hosted, Desktop Fine-Pointer Only)
   const heroCanvas = document.getElementById('hero-canvas');
   if (heroCanvas && hasFinePointer && !prefersReducedMotion && window.innerWidth >= 1024) {
     const init3D = async () => {
       try {
-        const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
+        const threeUrl = new URL('../vendor/three.module.min.js', currentScriptSrc || window.location.href).href;
+        const THREE = await import(threeUrl);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, heroCanvas.clientWidth / heroCanvas.clientHeight, 0.1, 100);
         camera.position.set(0, 0.25, 6.8);
@@ -476,6 +548,40 @@
 
     window.addEventListener('load', () => {
       init3D();
+    });
+  }
+
+  // 13. Offline Page Retry Button & Thin Top Page-Transition Progress Bar
+  const retryBtn = document.querySelector('[data-retry-connection]');
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      window.location.reload();
+    });
+  }
+
+  const topProgress = document.getElementById('stv-top-progress');
+  if (topProgress && !prefersReducedMotion) {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('tel:') || href.startsWith('mailto:')) return;
+      try {
+        const dest = new URL(a.href, window.location.href);
+        if (dest.origin === window.location.origin && dest.pathname !== window.location.pathname) {
+          topProgress.classList.add('active');
+        }
+      } catch (_) {}
+    });
+    window.addEventListener('pageshow', () => {
+      topProgress.classList.remove('active');
+    });
+  }
+
+  // 14. Service Worker Registration (HTTPS / Localhost, after window load)
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
   }
 })();
