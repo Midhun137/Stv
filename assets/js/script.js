@@ -1,10 +1,15 @@
 (() => {
   'use strict';
 
-  // Support local file:// double-click preview while keeping href="/" for SEO/Hosting
+  // Support local file:// double-click preview & GitHub Pages subpath while keeping "./" clean
   if (window.location.protocol === 'file:') {
-    document.querySelectorAll('a[href="/"]').forEach((a) => {
+    document.querySelectorAll('a[href="/"], a[href="./"]').forEach((a) => {
       a.setAttribute('href', 'index.html');
+    });
+  } else if (window.location.hostname.endsWith('github.io')) {
+    const repoBase = '/' + window.location.pathname.split('/').filter(Boolean)[0] + '/';
+    document.querySelectorAll('a[href="/"], a[href="./"]').forEach((a) => {
+      a.setAttribute('href', repoBase);
     });
   }
 
