@@ -45,7 +45,7 @@ Verified locally against the Firebase Hosting Emulator (`http://127.0.0.1:5000`)
 ## 4. Excluded Files (`ignore`) & Security Disclosure (`security.txt`)
 - Verified `firebase.json` `"ignore"` excludes: `.git/**`, `.idea/**`, `.agents/**`, `.firebase/**`, `.firebaserc`, `.gitignore`, `.env*`, `**/.DS_Store`, `**/node_modules/**`, `assets_backup/**`, `qa-screenshots/**`, `scripts/**`, `*.md`, `*.map`, `package*.json`, and `firebase.json`.
 - Replaced wildcard `"**/.*"` with explicit dot-exclusions so `/.well-known/security.txt` IS deployed (`56` deployable files verified; `/.well-known/security.txt` confirmed included, while `.git/HEAD`, `CHANGELOG.md`, `firebase.json`, `scripts/optimize-images.mjs`, etc. are excluded).
-- Created `/.well-known/security.txt` (`Expires: 2027-12-15T00:00:00.000Z`, `Contact: mailto:stvpile3@gmail.com`, `Canonical: https://stvpile.in/.well-known/security.txt`).
+- Created `/.well-known/security.txt` (`Expires: 2027-12-15T00:00:00.000Z`, `Contact: mailto:venateshe24@gmail.com`, `Canonical: https://stvpile.in/.well-known/security.txt`).
 
 ## 5. URL Structure & Redirect Decision
 - **`.html` URLs retained (`"cleanUrls": false`, `"trailingSlash": false`):** Preserves 100% compatibility with existing indexed canonicals, `sitemap.xml`, internal links, local previews, and GitHub Pages subpath hosting without causing redirect/canonical churn.
